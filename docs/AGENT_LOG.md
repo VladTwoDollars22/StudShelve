@@ -23,6 +23,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [ ] Vercel is set up by Vlad himself (not by agents). The mic needs HTTPS → needed by stage 4 for phone testing.
 - [ ] **Theme:** Vlad, 2026-12-15: "light theme is the main one, white background — important". The dark palette is kept in `globals.css` under `[data-theme="dark"]` but is NOT applied by `prefers-color-scheme`. Do not turn auto-dark on without asking Vlad.
 - [x] Supabase anonymous sign-ins enabled by Vlad (2026-12-15). Key in `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a **publishable** key (`sb_publishable_…`).
+- [ ] **Text chat input (Vlad, 2026-12-15):** typing is a first-class input next to voice — a chat-style input bar ("Type what's due…", send button, Enter) always visible near the mic, same `/api/parse` → Review sheet. Added to PLAN.md stage 4 and PRODUCT.md.
+- [ ] **No video (Vlad, 2026-12-15):** stage 8 `docs/DEMO.md` is a short written cheat sheet for a live demo only; do not make or script a video.
 - [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
 - [x] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`) with `npm run db:migrate`. Server-side scripts/agents only — never in app code, never in Vercel, never print it.
 - [x] PR #2 merged — live DB and `main` are in sync.
