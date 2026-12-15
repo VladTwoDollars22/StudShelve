@@ -28,7 +28,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 
 | Path | What |
 | --- | --- |
-| `src/app/` | App Router pages. `page.tsx` is the stage 0 placeholder |
+| `src/app/` | App Router pages: `/` Today, `/week`, `/subjects`, `/settings`. `layout.tsx` = fonts + shell |
+| `src/components/` | `app-header`, `bottom-bar` (mic + tabs), `icons`, `page-title` (PageTitle, EmptyState), `session-status` |
 | `src/lib/supabase/client.ts` | Supabase client for Client Components |
 | `src/lib/supabase/server.ts` | Supabase client for Server Components / Route Handlers |
 | `src/lib/supabase/proxy.ts` + `src/proxy.ts` | Session refresh on every request (Next 16 renamed `middleware` → `proxy`) |
@@ -46,7 +47,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 ## Rules
 
 - Mobile first: 360–430 px wide, touch targets ≥ 44 px.
-- Colors only from the CSS variables in `BRAND.md` (`--color-*` in `globals.css`). Yellow `#FFD23F` and orange `#FF8A00` are never text color on white; text on them is `#111111`.
+- **Light theme is the main and only active theme, white background** (Vlad). Do not enable auto dark mode.
+- Colors only from the brand tokens (`globals.css` `@theme`): use `bg-bg`, `text-ink`, `bg-surface`, `border-border`, `text-muted`, `bg-yellow`, `bg-orange`, `rounded-card`, `rounded-pill`, `font-display`. No raw hex / Tailwind palette colors in components. Yellow `#FFD23F` and orange `#FF8A00` are never text color on white; text on them is `#111111`.
 - `GEMINI_API_KEY` only in server code. Never import it into a client component, never prefix it with `NEXT_PUBLIC_`.
 - Secrets live only in `.env.local` (git-ignored) and Vercel. Never commit them, never print their values, never ask Vlad to paste them in chat. New variable → add it (empty) to `.env.example` and to `.env.local` with a comment.
 - Audio is never stored. Only the recognized text goes into `tasks.source_text`.

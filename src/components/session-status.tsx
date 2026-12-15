@@ -30,5 +30,5 @@ export function SessionStatus() {
     error: "Couldn't start a session.",
   };
 
-  return <p className="text-sm text-[var(--color-muted)]">{text[status]}</p>;
+  return <p className="text-sm text-muted">{text[status]}</p>;
 }

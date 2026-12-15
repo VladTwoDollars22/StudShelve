@@ -6,8 +6,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 
 | Stage | Name | Status | Notes |
 | --- | --- | --- | --- |
-| 0 | Connections & scaffold | 🟡 Code done, waiting for Vlad's keys | Needs `.env.local` filled + anonymous sign-ins on |
-| 1 | Design system & app shell | ⬜ Not started | |
+| 0 | Connections & scaffold | ✅ Done | `check:gemini` OK, `check:supabase` OK (anonymous sign-in works, publishable key) |
+| 1 | Design system & app shell | 🟡 PR open, waiting for Vlad's OK | Branch `stage-1-design-shell`. Light theme only (Vlad) |
 | 2 | Database & anonymous auth | ⬜ Not started | |
 | 3 | Gemini parsing `/api/parse` | ⬜ Not started | |
 | 4 | Voice recording & review sheet | ⬜ Not started | |
@@ -21,7 +21,10 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [ ] **Next.js 16.5.2** (December security release) was announced but not yet on npm on 2026-12-15 — project pinned to `16.5.1`. Bump `next` and `eslint-config-next` to the latest 16.x when available: `npm i next@latest eslint-config-next@latest`.
 - [ ] GitHub repo `VladTwoDollars22/StudShelve` is **public**; `PLAN.md` asked for private. Vlad decides (only the owner can change it).
 - [ ] Vercel is set up by Vlad himself (not by agents). The mic needs HTTPS → needed by stage 4 for phone testing.
-- [ ] Supabase: agents have no Management API token. Anonymous sign-ins and SQL migrations (stage 2) are applied by Vlad in the dashboard unless he provides a token in `.env.local`.
+- [ ] **Theme:** Vlad, 2026-12-15: "light theme is the main one, white background — important". The dark palette is kept in `globals.css` under `[data-theme="dark"]` but is NOT applied by `prefers-color-scheme`. Do not turn auto-dark on without asking Vlad.
+- [x] Supabase anonymous sign-ins enabled by Vlad (2026-12-15). Key in `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a **publishable** key (`sb_publishable_…`).
+- [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
+- [ ] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`, filled by Vlad). Server-side scripts/agents only — never in app code, never in Vercel, never print it.
 
 ---
 
@@ -56,3 +59,30 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 **Open issues / next steps:**
 - Vlad: fill `.env.local`, enable anonymous sign-ins in Supabase, run both checks.
 - Then stage 1 (design system & app shell) on branch `stage-1-design-shell`.
+
+### 2026-12-15 — Stage 0 follow-up: keys check — Claude Code (desktop session)
+
+**Done:** Vlad filled `.env.local`. `npm run check:gemini` → `OK (model: gemini-3.8-flash)`. `NEXT_PUBLIC_SUPABASE_URL` had an extra `/rest/v1/` path → trimmed to `https://<ref>.supabase.co` in `.env.local` (Vercel must use the same short URL). `npm run check:supabase` now reaches Supabase but answers "Anonymous sign-ins are disabled".
+**Open issues / next steps:** Vlad enables anonymous sign-ins, then `npm run check:supabase` → OK.
+
+### 2026-12-15 — Stage 1: Design system & app shell — Claude Code (desktop session)
+
+**Done:**
+- `src/app/globals.css`: brand tokens as Tailwind v4 `@theme` → utilities `bg-bg`, `text-ink`, `bg-yellow`, `bg-orange`, `bg-surface`, `border-border`, `text-muted`, `rounded-card`, `rounded-pill`, `font-display`. Light theme only; `color-scheme: light`.
+- Fonts via `next/font/google`: Inter (`--font-inter`, body, latin + latin-ext + cyrillic) and Space Grotesk 600/700 (`--font-space-grotesk`, `h1–h3` and `font-display`).
+- Shell in `src/app/layout.tsx`: `src/components/app-header.tsx` (sticky, lockup logo → `/`, Settings icon → `/settings`) and `src/components/bottom-bar.tsx` (client; centered 72 px orange mic button with black icon above a 3-tab nav Today / This week / Subjects; active tab = yellow pill + ink text). Safe-area insets for iPhone.
+- `src/components/icons.tsx` — inline SVG icons (no icon library).
+- `src/components/page-title.tsx` — `PageTitle` and `EmptyState` placeholders.
+- Pages: `/` (Today, empty state from PRODUCT.md), `/week`, `/subjects`, `/settings` (Install / Delete — disabled "Soon", privacy note, Supabase session status).
+- `session-status.tsx` moved to `src/components/`, shown only on Settings.
+- Favicon (SVG + 192 PNG) and apple-touch-icon from `public/brand/` via `metadata.icons`; `viewport`: theme color `#FFFFFF`, `viewportFit: cover`.
+- `.claude/launch.json` — `studshelve-dev` (npm run dev, port 3000) for the in-app browser preview.
+
+**How to check:** `npm run dev` → http://localhost:3000, DevTools device mode 360 / 375 / 430 px. Checked by the agent: no horizontal scroll, all tap targets ≥ 44 px (mic 72, tabs 120×64, settings 44×44), white background, fonts load. Lint and build pass.
+
+**Decisions:**
+- Mic button sits centered *above* the tab bar (not inside it): 3 tabs + a center button cannot be symmetric, and stage 4 puts "Or type it…" next to the mic in this same dock.
+- Dark theme not auto-applied (Vlad's instruction) — this replaces PLAN.md stage 1's "dark theme via prefers-color-scheme".
+- Mic button has no action yet (stage 4).
+
+**Open issues / next steps:** Vlad reviews the PR and the look on a real phone. Next: stage 2 (DB migration + anonymous auth) on `stage-2-database-auth`; it needs anonymous sign-ins enabled and the SQL applied in the Supabase dashboard (or a Management API token).
