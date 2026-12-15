@@ -33,6 +33,10 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | `src/lib/db/types.ts` | `Task`, `NewTask`, `TaskKind`, `EventType`, `Database` — keep in sync with migrations |
 | `src/lib/db/tasks.ts` | `listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent` — all take a Supabase client |
 | `src/lib/supabase/session.ts` | `ensureSession()` — existing session or `signInAnonymously()` |
+| `src/app/api/parse/route.ts` | `POST /api/parse`: JSON `{ text, today, tz }` or multipart `{ audio, today, tz, duration }` → `{ transcript, tasks[] }`. Needs a session (401 otherwise) |
+| `src/lib/parse/gemini.ts` | **Server only.** `parsePhrase()` — system prompt, Gemini Interactions API (`store: false`, `thinking_level: "low"`), silence guard |
+| `src/lib/parse/schema.ts` | zod schemas, limits (text 1000 chars, audio 2 MB / 30 s, webm/mp4), JSON schema for Gemini, `ERROR_COULDNT_HEAR` |
+| `scripts/eval-dates.ts` | `npm run eval:dates` — 10 phrases (en/uk/ru/lt) + PRODUCT.md scenario, fixed today 2026-12-15 |
 | `supabase/migrations/` | SQL migrations. **Never edit an applied file — add a new one.** Apply: `npm run db:migrate` (`-- --status` to list) |
 | `scripts/db-migrate.mjs` | Migration runner over `SUPABASE_DB_URL`; tracks `supabase_migrations.schema_migrations` |
 | `scripts/check-rls.mjs` | `npm run check:rls` — 17 cross-user RLS checks with two anonymous users, cleans up after itself |
@@ -67,6 +71,7 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 ## Local machine notes (Vlad's PC)
 
 - Project lives at `E:\studshelve` (drive C: is full).
+- **Avast antivirus intercepts HTTPS** with its own certificate. `npm run dev` therefore runs Next via `node --use-system-ca` (trusts the Windows certificate store); without it every server-side call to Supabase fails with "fetch failed / unable to verify the first certificate". Standalone scripts need the same if they fail that way.
 - If npm fails with "no space left", run with `npm_config_cache=E:\dev-cache\npm` and `TEMP=TMP=E:\dev-cache\tmp`.
 - `gh` CLI is not installed; git pushes as `burkenavladclaude` (collaborator with push rights). PRs can be opened through the GitHub REST API.
 
