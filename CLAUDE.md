@@ -29,12 +29,14 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | Path | What |
 | --- | --- |
 | `src/app/` | App Router pages: `/` Today, `/week`, `/subjects`, `/settings`. `layout.tsx` = fonts + shell |
-| `src/components/` | `app-header`, `bottom-bar` (mic + tabs), `icons`, `page-title` (PageTitle, EmptyState), `session-status`, `session-bootstrap` (anonymous sign-in on first open + dev console helpers `window.studshelve`) |
+| `src/components/` | `app-header`, `bottom-bar` (input dock + tabs), `composer/composer` (chat-style text bar + mic → `/api/parse` → Review sheet → save; fires `studshelve:tasks-changed`), `composer/use-recorder` (MediaRecorder + silence check), `review-sheet` (editable task cards, Save all / Cancel), `icons`, `page-title` (PageTitle, EmptyState), `session-status`, `session-bootstrap` (anonymous sign-in on first open + dev console helpers `window.studshelve`) |
 | `src/lib/db/types.ts` | `Task`, `NewTask`, `TaskKind`, `EventType`, `Database` — keep in sync with migrations |
 | `src/lib/db/tasks.ts` | `listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent` — all take a Supabase client |
 | `src/lib/supabase/session.ts` | `ensureSession()` — existing session or `signInAnonymously()` |
 | `src/app/api/parse/route.ts` | `POST /api/parse`: JSON `{ text, today, tz }` or multipart `{ audio, today, tz, duration }` → `{ transcript, tasks[] }`. Needs a session (401 otherwise) |
 | `src/lib/parse/gemini.ts` | **Server only.** `parsePhrase()` — system prompt, Gemini Interactions API (`store: false`, `thinking_level: "low"`), silence guard |
+| `src/lib/parse/client.ts` | Browser calls `parseText()` / `parseAudio()` (adds device today + tz) |
+| `src/lib/dates.ts` | `todayIso`, `deviceTimeZone`, `formatDay` ("Fri, Dec 18"), `relativeDay`, `daysBetween` |
 | `src/lib/parse/schema.ts` | zod schemas, limits (text 1000 chars, audio 2 MB / 30 s, webm/mp4), JSON schema for Gemini, `ERROR_COULDNT_HEAR` |
 | `scripts/eval-dates.ts` | `npm run eval:dates` — 10 phrases (en/uk/ru/lt) + PRODUCT.md scenario, fixed today 2026-12-15 |
 | `supabase/migrations/` | SQL migrations. **Never edit an applied file — add a new one.** Apply: `npm run db:migrate` (`-- --status` to list) |

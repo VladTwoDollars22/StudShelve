@@ -9,8 +9,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 0 | Connections & scaffold | ✅ Done | `check:gemini` OK, `check:supabase` OK (anonymous sign-in works, publishable key) |
 | 1 | Design system & app shell | ✅ Done | Merged to `main` (PR #1). Light theme only (Vlad) |
 | 2 | Database & anonymous auth | ✅ Done | Merged to `main` (PR #2). Migrations applied; `check:rls` 17/17 |
-| 3 | Gemini parsing `/api/parse` | 🟡 PR open, waiting for Vlad's OK | Branch `stage-3-gemini-parse`. `eval:dates` 10/10, scenario OK |
-| 4 | Voice recording & review sheet | ⬜ Not started | |
+| 3 | Gemini parsing `/api/parse` | ✅ Done | Merged to `main` (PR #3). `eval:dates` 10/10 |
+| 4 | Voice, text chat & review sheet | 🟡 PR open, waiting for Vlad's OK | Branch `stage-4-voice-review`. Needs a real-phone test over HTTPS (Vercel) |
 | 5 | Today / This week / Subjects | ⬜ Not started | |
 | 6 | PWA install | ⬜ Not started | |
 | 7 | Metrics & "Get Plus" | ⬜ Not started | |
@@ -28,7 +28,7 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
 - [x] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`) with `npm run db:migrate`. Server-side scripts/agents only — never in app code, never in Vercel, never print it.
 - [x] PR #2 merged — live DB and `main` are in sync.
-- [ ] **Stage 4 MUST add a client-side silence check:** measure input level while recording (Web Audio `AnalyserNode`, RMS) and do not send a recording with no voice — show `ERROR_COULDNT_HEAR`. On pure silence Gemini sometimes invents a phrase (~1 of 3 tries) even with the server-side `speech_detected` guard.
+- [x] **Stage 4 added the client-side silence check** (`use-recorder.ts`, RMS > 0.02 for ≥ 300 ms, otherwise not sent). Original note: measure input level while recording (Web Audio `AnalyserNode`, RMS) and do not send a recording with no voice — show `ERROR_COULDNT_HEAR`. On pure silence Gemini sometimes invents a phrase (~1 of 3 tries) even with the server-side `speech_detected` guard.
 - [ ] `/api/parse` latency: 2.5–5 s for one task, ~5–8 s for the 3-task scenario (target in PRODUCT.md: 2–4 s). `thinking_level: "minimal"` is not supported by `gemini-3.8-flash`. Options if needed: a Flash-Lite model, streaming. Ask Vlad.
 - [ ] Real spoken audio not tested by an agent (no microphone/TTS capture). Vlad tests it in stage 4.
 
@@ -143,3 +143,25 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Interactions API instead of legacy `models.generateContent`.
 
 **Open issues / next steps:** see "Open issues" above (silence check in stage 4, latency, real audio test). Next: stage 4 (recording + Review sheet) on `stage-4-voice-review`.
+
+### 2026-12-15 — Stage 4: Voice, text chat & review sheet — Claude Code (desktop session)
+
+**Done:**
+- Input dock above the tabs (`src/components/composer/composer.tsx`): chat-style bar "Type what's due…" (auto-grows to ~4 lines, Enter sends, Shift+Enter new line, send button appears when there is text, max 1000 chars) + 64 px orange mic button on the right. States: idle / "Listening… 0:05" with a live level bar / "Reading…" spinner. Status line above the bar (`aria-live`) for errors and "Saved — 3 tasks added.".
+- `use-recorder.ts`: MediaRecorder (webm, or mp4 on iPhone), second tap stops, auto-stop at 30 s, **silence check** (RMS > 0.02 for ≥ 300 ms or the recording is not sent → "Couldn't hear that — try again or type it"). Audio only in memory. Clear messages for blocked mic, no mic, non-https, unsupported browser.
+- `review-sheet.tsx`: bottom sheet "Got it — N tasks found.", one card per task with editable subject, title, kind (select), date (native date picker, shown as "Fri, Dec 18"), remove button. Low-confidence dates are yellow + "Check the date — tap it to change." until edited. Save all / Cancel / Escape / backdrop. Cancel keeps the typed text.
+- Save: `createTasks` with `source_text` = transcript; events `parse` {mode, tasks, ms}, `save` {mode, count, found, edited_dates}, `edit_date` {from, to, confidence} per changed date. Then `studshelve:tasks-changed` window event + `router.refresh()` (stage 5 lists should listen).
+- `src/lib/dates.ts`, `src/lib/parse/client.ts` (adds device today + IANA tz).
+- `globals.css` base styles moved into `@layer base` so utilities like `outline-none` win.
+
+**How to check:**
+- `npm run dev` → type "у п'ятницю здати есе з філософії, у вівторок колоквіум з математики, наступного тижня лаба з фізики" + Enter → 3 cards (lab = Mon, yellow) → change a date → Save all → rows in Supabase `tasks`, events `parse`, `save`, `edit_date`.
+- Real voice: only on a phone/computer with a mic; on a phone it needs HTTPS (Vercel URL).
+- Verified by the agent in the browser at 360/375 px: text flow end-to-end (DB rows + 3 events checked), silence not sent (0 requests), tone sent → server says no speech → message, blocked mic message, "No tasks found" for small talk, Escape closes and keeps text, all sheet targets ≥ 44 px, no horizontal scroll. Real microphone speech **not** tested (no mic in the agent's browser). Test rows were deleted afterwards.
+
+**Decisions:**
+- Mic moved from "centered above the tabs" to the right of the text bar (chat layout; Vlad asked for text chat on par with voice). Still 64 px orange with black icon.
+- `edit_date` is logged at save time (only for tasks that were actually saved), not on every change.
+- Date field uses the native `<input type="date">` (best picker on iOS/Android).
+
+**Open issues / next steps:** Vlad tests voice on a real phone via the Vercel URL. Stage 5 (Today / This week / Subjects lists) on `stage-5-screens`; listen to `studshelve:tasks-changed`.
