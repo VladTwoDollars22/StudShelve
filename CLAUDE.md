@@ -54,6 +54,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | `src/lib/supabase/proxy.ts` + `src/proxy.ts` | Session refresh on every request (Next 16 renamed `middleware` → `proxy`) |
 | `scripts/check-gemini.mjs` | `npm run check:gemini` — prints OK or the error |
 | `scripts/check-supabase.mjs` | `npm run check:supabase` — anonymous sign-in, prints OK or the error |
+| `src/app/not-found.tsx`, `src/app/error.tsx` | Branded 404 and screen error boundary (Next 16 `retry` prop) |
+| `docs/DEMO.md`, `public/qr-studshelve.{png,svg}` | Live demo cheat sheet (Russian) and QR code for https://studshelve.vercel.app |
 | `public/brand/` | Logo SVGs, PWA PNG icons, `BRAND.md`. Use these files, never redraw the logo |
 | `docs/` | Spec, plan, agent log |
 
