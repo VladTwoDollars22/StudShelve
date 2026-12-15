@@ -7,8 +7,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | Stage | Name | Status | Notes |
 | --- | --- | --- | --- |
 | 0 | Connections & scaffold | ✅ Done | `check:gemini` OK, `check:supabase` OK (anonymous sign-in works, publishable key) |
-| 1 | Design system & app shell | 🟡 PR open, waiting for Vlad's OK | Branch `stage-1-design-shell`. Light theme only (Vlad) |
-| 2 | Database & anonymous auth | 🟡 PR open, waiting for Vlad's OK | Branch `stage-2-database-auth`. Migrations **applied** to Supabase; `check:rls` 17/17 |
+| 1 | Design system & app shell | ✅ Done | Merged to `main` (PR #1). Light theme only (Vlad) |
+| 2 | Database & anonymous auth | ✅ Done | Merged to `main` (PR #2). Migrations applied; `check:rls` 17/17 |
 | 3 | Gemini parsing `/api/parse` | ⬜ Not started | |
 | 4 | Voice recording & review sheet | ⬜ Not started | |
 | 5 | Today / This week / Subjects | ⬜ Not started | |
@@ -25,7 +25,7 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [x] Supabase anonymous sign-ins enabled by Vlad (2026-12-15). Key in `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a **publishable** key (`sb_publishable_…`).
 - [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
 - [x] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`) with `npm run db:migrate`. Server-side scripts/agents only — never in app code, never in Vercel, never print it.
-- [ ] Migrations are already applied to the live Supabase DB although PR #2 is not merged yet. If Vlad rejects stage 2, the tables must be dropped by hand.
+- [x] PR #2 merged — live DB and `main` are in sync.
 
 ---
 
