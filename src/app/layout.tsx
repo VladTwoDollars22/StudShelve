@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
 import { BottomBar } from "@/components/bottom-bar";
+import { PwaSetup } from "@/components/pwa/pwa-setup";
 import { SessionBootstrap } from "@/components/session-bootstrap";
 import { TasksProvider } from "@/components/tasks/tasks-provider";
 import "./globals.css";
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     ],
     apple: "/brand/png/apple-touch-icon.png",
   },
+  // iPhone "Add to Home Screen": open full-screen with a light status bar.
+  appleWebApp: { capable: true, title: "StudShelve", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -47,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BottomBar />
         </TasksProvider>
         <SessionBootstrap />
+        <PwaSetup />
       </body>
     </html>
   );

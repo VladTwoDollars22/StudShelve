@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --use-system-ca node_modules/next/dist/bin/next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --use-system-ca node_modules/next/dist/bin/next start",
     "lint": "eslint",
     "check:gemini": "node --env-file=.env.local scripts/check-gemini.mjs",
     "check:supabase": "node --env-file=.env.local scripts/check-supabase.mjs",
