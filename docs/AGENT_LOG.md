@@ -10,8 +10,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 1 | Design system & app shell | ✅ Done | Merged to `main` (PR #1). Light theme only (Vlad) |
 | 2 | Database & anonymous auth | ✅ Done | Merged to `main` (PR #2). Migrations applied; `check:rls` 17/17 |
 | 3 | Gemini parsing `/api/parse` | ✅ Done | Merged to `main` (PR #3). `eval:dates` 10/10 |
-| 4 | Voice, text chat & review sheet | 🟡 PR open, waiting for Vlad's OK | Branch `stage-4-voice-review`. Needs a real-phone test over HTTPS (Vercel) |
-| 5 | Today / This week / Subjects | ⬜ Not started | |
+| 4 | Voice, text chat & review sheet | ✅ Done | Merged to `main` (PR #4). Real-phone voice test pending (Vlad) |
+| 5 | Today / This week / Subjects | 🟡 PR open, waiting for Vlad's OK | Branch `stage-5-screens`. `check:grouping` 15/15 |
 | 6 | PWA install | ⬜ Not started | |
 | 7 | Metrics & "Get Plus" | ⬜ Not started | |
 | 8 | Polish & demo | ⬜ Not started | |
@@ -165,3 +165,23 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Date field uses the native `<input type="date">` (best picker on iOS/Android).
 
 **Open issues / next steps:** Vlad tests voice on a real phone via the Vercel URL. Stage 5 (Today / This week / Subjects lists) on `stage-5-screens`; listen to `studshelve:tasks-changed`.
+
+### 2026-12-15 — Stage 5: Today / This week / Subjects — Claude Code (desktop session)
+
+**Done:**
+- `src/lib/tasks/grouping.ts` (pure): Today = Overdue (open, past) / Today (open first, then done) / Tomorrow; This week = next 7 days by day (only days with tasks), then Later (> today+6), then No date; Subjects = one card per subject (case-insensitive merge, most frequent spelling shown), done/total, next open deadline ≥ today, overdue count, sorted by nearest deadline.
+- `scripts/check-grouping.ts` → `npm run check:grouping` (15 checks, no network).
+- `TasksProvider` in the root layout: loads tasks once (client side, after `ensureSession`), shared by all screens; reloads on `studshelve:tasks-changed` (fired by the composer after Save all) and on `visibilitychange` (also refreshes `today` after midnight). `setDone` is optimistic with rollback + toast "Couldn't update…"; logs `done` {kind, days_left}.
+- UI: `TaskRow` (48 px checkbox target, title, "Subject · Kind", date "Fri, Dec 18" or orange **Overdue** pill; done = struck through, muted), `TaskSection`, skeleton and error-with-retry states. Screens in `src/components/screens/`; pages are thin wrappers.
+- Today subtitle = today's date; This week subtitle "3 things due this week."; empty states kept from PRODUCT.md.
+
+**How to check:** `npm run check:grouping` → 15/15. `npm run dev` → add tasks via the text bar (or `studshelve.createTasks(...)` in the console) → they show on all three tabs without reload; tick a checkbox → instant strike-through, stays after reload.
+
+**Verified by the agent (375 px):** seeded 7 tasks (overdue / today ×2 / tomorrow / +3 / +14 / no date) → all three screens correct (screenshots); Done toggle updates UI in 8 ms and is saved in Supabase; a task saved through the text bar appeared on Subjects 0.4 s after Save all, without reload; last list item stays visible above the input dock. Test data deleted afterwards.
+
+**Decisions:**
+- Data is loaded client-side, not in Server Components: the anonymous session is created in the browser on first open, so the first server render would have no user.
+- Overdue only on Today (spec: This week = 7 days + Later). Tasks without a date go to a "No date" group on This week (spec did not say where).
+- Swipe-to-done not implemented — the checkbox covers it (spec says "checkbox or swipe").
+
+**Open issues / next steps:** Stage 6 (PWA install) on `stage-6-pwa`.

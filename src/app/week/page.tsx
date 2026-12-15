@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { EmptyState, PageTitle } from "@/components/page-title";
+import { WeekScreen } from "@/components/screens/week-screen";
 
 export const metadata: Metadata = { title: "This week" };
 
-// This week screen. Tasks grouped by day, then Later — stage 5.
+// This week: next 7 days by day, then Later and No date.
 export default function WeekPage() {
-  return (
-    <>
-      <PageTitle title="This week" />
-      <EmptyState title="Nothing due this week." hint="Tap the mic and say what's coming up." />
-    </>
-  );
+  return <WeekScreen />;
 }

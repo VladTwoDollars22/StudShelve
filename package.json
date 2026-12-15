@@ -11,7 +11,8 @@
     "check:supabase": "node --env-file=.env.local scripts/check-supabase.mjs",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
     "check:rls": "node --env-file=.env.local scripts/check-rls.mjs",
-    "eval:dates": "tsx --env-file=.env.local scripts/eval-dates.ts"
+    "eval:dates": "tsx --env-file=.env.local scripts/eval-dates.ts",
+    "check:grouping": "tsx scripts/check-grouping.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
