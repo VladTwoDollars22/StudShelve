@@ -11,8 +11,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 2 | Database & anonymous auth | ✅ Done | Merged to `main` (PR #2). Migrations applied; `check:rls` 17/17 |
 | 3 | Gemini parsing `/api/parse` | ✅ Done | Merged to `main` (PR #3). `eval:dates` 10/10 |
 | 4 | Voice, text chat & review sheet | ✅ Done | Merged to `main` (PR #4). Real-phone voice test pending (Vlad) |
-| 5 | Today / This week / Subjects | 🟡 PR open, waiting for Vlad's OK | Branch `stage-5-screens`. `check:grouping` 15/15 |
-| 6 | PWA install | ⬜ Not started | |
+| 5 | Today / This week / Subjects | ✅ Done | Merged to `main` (PR #5). `check:grouping` 15/15 |
+| 6 | PWA install | 🟡 PR open, waiting for Vlad's OK | Branch `stage-6-pwa`. Real-device install test pending (Vlad) |
 | 7 | Metrics & "Get Plus" | ⬜ Not started | |
 | 8 | Polish & demo | ⬜ Not started | |
 
@@ -185,3 +185,27 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Swipe-to-done not implemented — the checkbox covers it (spec says "checkbox or swipe").
 
 **Open issues / next steps:** Stage 6 (PWA install) on `stage-6-pwa`.
+
+### 2026-12-15 — Stage 6: PWA install — Claude Code (desktop session)
+
+**Done:**
+- `src/app/manifest.ts` → `/manifest.webmanifest`: StudShelve, standalone, portrait, start_url `/`, white theme/background, icons 192/512 `any` + maskable 512 from `public/brand/png`. `appleWebApp` metadata in the layout (iPhone full-screen, title, apple-touch-icon already there).
+- `public/sw.js`: pages network-first (fresh deploys), cached copy when offline; `/_next/static` and `/brand` cache-first. On install it caches `/`, `/week`, `/subjects`, `/settings` and every CSS/JS file those pages refer to; each online page visit caches its files too. `/api/*` and Supabase are never cached. Old caches dropped on activate (`VERSION`).
+- `next.config.ts` `headers()`: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (mic only for self), and no-cache + CSP for `/sw.js` (per Next 16 PWA guide).
+- `src/lib/pwa/install.ts`: captures `beforeinstallprompt` at module load, tracks standalone mode and `appinstalled`, detects iPhone/iPad (incl. iPadOS reporting as Mac).
+- `InstallButton`: black "Install" pill in the header (hidden when installed or not installable) and a row in Settings ("Installed" / "Use Chrome, Edge or Safari to install"). On iPhone it opens a bottom sheet: Share → Add to Home Screen → Add.
+- `PwaSetup` (root layout): registers the SW in production only; logs `install` {via: prompt|standalone, platform} once per device (localStorage flag). On iPhone the only signal is the first launch from the Home Screen.
+- `npm start` now also runs with `--use-system-ca` (Avast). `.claude/launch.json` has `studshelve-prod` (port 3001) for testing the SW.
+
+**How to check:** `npm run build && npm start` → open http://localhost:3000 in Chrome → DevTools › Application: manifest without errors, SW activated, two `studshelve-*` caches. Stop the server and reload → the app shell still opens. On the real Vercel URL: Android/desktop Chrome → "Install" in the header; iPhone Safari → "Install" → follow the sheet.
+
+**Verified by the agent (360 px, production build):** manifest served with all 3 icons (200, image/png); SW active and controlling the page, `/sw.js` served with `no-cache`; first visit cached 9 shell entries + 20 static files; server stopped → `/week` opened from cache with styles, logo and tab bar. Simulated `beforeinstallprompt` → header pill visible (44 px tall, no overflow at 360 px), click calls the prompt and hides the pill, `appinstalled` → Settings shows "Installed" and the `install` event reached Supabase (test event deleted afterwards).
+
+**Not verified:** the real Chrome install dialog (needs HTTPS — Vercel), the iPhone sheet (agent browser can't pretend to be Safari on iOS), real Home Screen icon.
+
+**Decisions:**
+- Kept a custom Install button even though the Next guide calls `beforeinstallprompt` non-cross-browser: the plan asks for it, and iPhone gets its own hint.
+- Offline shows the app shell; task data needs the network (spec: "данные — когда сеть есть"). Without network the screens show "Couldn't load your tasks" with Try again.
+- SW is not registered in `npm run dev` to avoid stale caches during development.
+
+**Open issues / next steps:** Vlad: install on Android, iPhone and desktop from the Vercel URL. Stage 7 (metrics, Get Plus, Delete all my data).

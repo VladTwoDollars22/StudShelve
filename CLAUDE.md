@@ -39,6 +39,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | `src/components/tasks/` | `tasks-provider` (one shared task list for all screens: `useTasks()` → tasks, status, today, `setDone` optimistic + `done` event, reloads on `studshelve:tasks-changed` and when the app becomes visible), `task-row`, `task-section` |
 | `src/components/screens/` | `today-screen`, `week-screen`, `subjects-screen` (client components used by the pages) |
 | `src/lib/tasks/grouping.ts` | Pure `groupToday`, `groupWeek`, `groupSubjects`, `addDays` — tested by `npm run check:grouping` |
+| `src/app/manifest.ts` + `public/sw.js` | PWA manifest (`/manifest.webmanifest`) and service worker: network-first pages with cached shell offline, cache-first `/_next/static` + `/brand`, never `/api` or Supabase. Bump `VERSION` in `sw.js` after changing its caching. Registered only in production (`npm run build && npm start`) |
+| `src/lib/pwa/install.ts`, `src/components/pwa/` | Install state (`beforeinstallprompt`, standalone, iOS), `InstallButton` (header pill + Settings row + iPhone "Add to Home Screen" sheet), `PwaSetup` (SW registration + one `install` event per device) |
 | `src/lib/dates.ts` | `todayIso`, `deviceTimeZone`, `formatDay` ("Fri, Dec 18"), `relativeDay`, `daysBetween` |
 | `src/lib/parse/schema.ts` | zod schemas, limits (text 1000 chars, audio 2 MB / 30 s, webm/mp4), JSON schema for Gemini, `ERROR_COULDNT_HEAR` |
 | `scripts/eval-dates.ts` | `npm run eval:dates` — 10 phrases (en/uk/ru/lt) + PRODUCT.md scenario, fixed today 2026-12-15 |
@@ -58,6 +60,7 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 - This Next.js version is newer than most training data. Check `node_modules/next/dist/docs/` before using an API you are not sure about.
 - `middleware.ts` is deprecated → use `src/proxy.ts` exporting `proxy()`.
 - `cookies()`, `headers()`, `params` are async.
+- Security headers and `/sw.js` no-cache headers are set in `next.config.ts` `headers()`.
 
 ## Rules
 

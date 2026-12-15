@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/page-title";
+import { InstallButton } from "@/components/pwa/install-button";
 import { SessionStatus } from "@/components/session-status";
 
 export const metadata: Metadata = { title: "Settings" };
 
-// Settings. Install (stage 6), Get Plus and Delete all my data (stage 7) are placeholders.
+// Settings. Get Plus and Delete all my data come in stage 7.
 export default function SettingsPage() {
   return (
     <>
@@ -12,14 +13,7 @@ export default function SettingsPage() {
 
       <ul className="divide-y divide-border overflow-hidden rounded-card border border-border">
         <li>
-          <button
-            type="button"
-            disabled
-            className="flex min-h-14 w-full items-center justify-between px-4 text-left font-medium disabled:text-muted"
-          >
-            Install app
-            <span className="text-xs">Soon</span>
-          </button>
+          <InstallButton variant="row" />
         </li>
         <li>
           <button
