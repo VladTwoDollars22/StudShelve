@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { PageTitle } from "@/components/page-title";
 import { InstallButton } from "@/components/pwa/install-button";
 import { SessionStatus } from "@/components/session-status";
+import { DeleteData } from "@/components/settings/delete-data";
+import { GetPlus } from "@/components/settings/get-plus";
 
 export const metadata: Metadata = { title: "Settings" };
 
-// Settings. Get Plus and Delete all my data come in stage 7.
+// Settings: Install, Delete all my data, Get Plus (willingness-to-pay check), privacy note.
 export default function SettingsPage() {
   return (
     <>
@@ -16,21 +18,16 @@ export default function SettingsPage() {
           <InstallButton variant="row" />
         </li>
         <li>
-          <button
-            type="button"
-            disabled
-            className="flex min-h-14 w-full items-center justify-between px-4 text-left font-medium disabled:text-muted"
-          >
-            Delete all my data
-            <span className="text-xs">Soon</span>
-          </button>
+          <DeleteData />
         </li>
       </ul>
+
+      <GetPlus />
 
       <section className="mt-6">
         <h2 className="text-base font-semibold">Privacy</h2>
         <p className="mt-1 text-sm text-muted">
-          Audio is never stored. Only the recognized text of your tasks is saved.
+          Audio is never stored. Only the recognized text of your tasks is saved, plus anonymous usage events (like “task saved”) to improve the app. No name, email or account.
         </p>
       </section>
 

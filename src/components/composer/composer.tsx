@@ -43,6 +43,8 @@ export function Composer() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // When the student started this phrase (first keystroke or mic tap): metric "time to add".
+  const inputStartRef = useRef<number | null>(null);
   const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);
   const db = useCallback(() => (supabaseRef.current ??= createClient()), []);
 
@@ -125,6 +127,7 @@ export function Composer() {
       return;
     }
     setStatus(null);
+    inputStartRef.current = performance.now();
     const error = await recorder.start();
     if (error) setStatus({ tone: "error", text: RECORDER_ERRORS[error] });
   };
@@ -166,6 +169,7 @@ export function Composer() {
           count: saved.length,
           found: review.result.tasks.length,
           edited_dates: edited.length,
+          input_ms: inputStartRef.current === null ? null : Math.round(performance.now() - inputStartRef.current),
         }),
         ...edited.map((t) =>
           logEvent(supabase, "edit_date", {
@@ -176,6 +180,7 @@ export function Composer() {
         ),
       ]);
       if (review.mode === "text") setText("");
+      inputStartRef.current = null;
       setReview(null);
       setStatus({
         tone: "info",
@@ -232,7 +237,10 @@ export function Composer() {
                   rows={1}
                   value={text}
                   maxLength={MAX_TEXT_CHARS}
-                  onChange={(e) => setText(e.target.value)}
+                  onChange={(e) => {
+                    if (!text && e.target.value) inputStartRef.current ??= performance.now();
+                    setText(e.target.value);
+                  }}
                   onKeyDown={onKeyDown}
                   placeholder="Type what's due…"
                   enterKeyHint="send"

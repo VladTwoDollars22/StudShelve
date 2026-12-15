@@ -14,7 +14,7 @@ export const TASK_KINDS = [
 ] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
-export const EVENT_TYPES = ["parse", "save", "edit_date", "done", "install", "plus_click"] as const;
+export const EVENT_TYPES = ["parse", "save", "edit_date", "done", "install", "plus_click", "open"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
