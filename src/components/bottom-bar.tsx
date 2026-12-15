@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
-import { MicIcon, SubjectsIcon, TodayIcon, WeekIcon } from "./icons";
+import { Composer } from "./composer/composer";
+import { SubjectsIcon, TodayIcon, WeekIcon } from "./icons";
 
 type Tab = { href: string; label: string; Icon: ComponentType<{ size?: number }> };
 
@@ -14,22 +15,15 @@ const TABS: Tab[] = [
 ];
 
 /**
- * Fixed bottom area: the big orange mic button (center) above the three-tab navigation.
- * Recording itself is wired up in stage 4; "Or type it…" also goes next to the mic then.
+ * Fixed bottom area: the input dock (chat-style text bar + orange mic) above the tabs.
  */
 export function BottomBar() {
   const pathname = usePathname();
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 pb-[env(safe-area-inset-bottom)]">
-      <div className="pointer-events-none mx-auto flex max-w-md justify-center pb-3">
-        <button
-          type="button"
-          aria-label="Record what's due"
-          className="pointer-events-auto flex size-18 items-center justify-center rounded-pill bg-orange text-ink shadow-[0_6px_20px_rgba(17,17,17,0.18)] ring-4 ring-bg transition-transform active:scale-95"
-        >
-          <MicIcon size={32} strokeWidth={2.25} />
-        </button>
+      <div className="bg-linear-to-t from-bg from-80% to-bg/0 pt-4">
+        <Composer />
       </div>
 
       <nav aria-label="Main" className="border-t border-border bg-bg">
