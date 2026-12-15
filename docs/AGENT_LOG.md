@@ -14,7 +14,7 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 5 | Today / This week / Subjects | ✅ Done | Merged to `main` (PR #5). `check:grouping` 15/15 |
 | 6 | PWA install | ✅ Done | Merged to `main` (PR #6). Real-device install test pending (Vlad) |
 | 7 | Metrics & "Get Plus" | ✅ Done | Merged to `main` (PR #7). `npm run metrics` |
-| 8 | Polish & demo | 🟡 PR open, waiting for Vlad's OK | Branch `stage-8-polish`. Vlad runs `docs/DEMO.md` on real phones |
+| 8 | Polish & demo | ✅ Done | Merged to `main` (PR #8). Real-phone run of `docs/DEMO.md` pending (Vlad) |
 
 ## Open issues (global)
 
