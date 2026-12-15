@@ -8,7 +8,7 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | --- | --- | --- | --- |
 | 0 | Connections & scaffold | ✅ Done | `check:gemini` OK, `check:supabase` OK (anonymous sign-in works, publishable key) |
 | 1 | Design system & app shell | 🟡 PR open, waiting for Vlad's OK | Branch `stage-1-design-shell`. Light theme only (Vlad) |
-| 2 | Database & anonymous auth | ⬜ Not started | |
+| 2 | Database & anonymous auth | 🟡 PR open, waiting for Vlad's OK | Branch `stage-2-database-auth`. Migrations **applied** to Supabase; `check:rls` 17/17 |
 | 3 | Gemini parsing `/api/parse` | ⬜ Not started | |
 | 4 | Voice recording & review sheet | ⬜ Not started | |
 | 5 | Today / This week / Subjects | ⬜ Not started | |
@@ -24,7 +24,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [ ] **Theme:** Vlad, 2026-12-15: "light theme is the main one, white background — important". The dark palette is kept in `globals.css` under `[data-theme="dark"]` but is NOT applied by `prefers-color-scheme`. Do not turn auto-dark on without asking Vlad.
 - [x] Supabase anonymous sign-ins enabled by Vlad (2026-12-15). Key in `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a **publishable** key (`sb_publishable_…`).
 - [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
-- [ ] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`, filled by Vlad). Server-side scripts/agents only — never in app code, never in Vercel, never print it.
+- [x] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`) with `npm run db:migrate`. Server-side scripts/agents only — never in app code, never in Vercel, never print it.
+- [ ] Migrations are already applied to the live Supabase DB although PR #2 is not merged yet. If Vlad rejects stage 2, the tables must be dropped by hand.
 
 ---
 
@@ -86,3 +87,29 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Mic button has no action yet (stage 4).
 
 **Open issues / next steps:** Vlad reviews the PR and the look on a real phone. Next: stage 2 (DB migration + anonymous auth) on `stage-2-database-auth`; it needs anonymous sign-ins enabled and the SQL applied in the Supabase dashboard (or a Management API token).
+
+### 2026-12-15 — Stage 2: Database & anonymous auth — Claude Code (desktop session)
+
+**Done:**
+- `supabase/migrations/20261215120000_init.sql` — `tasks` and `events` from PRODUCT.md, RLS on, policies `to authenticated` with `(select auth.uid())`, indexes `(user_id, due_date)` / `(user_id, created_at)`. **Applied** to Supabase.
+- `supabase/migrations/20261215130000_grants.sql` — explicit grants: `authenticated` gets CRUD on `tasks`, select/insert/delete on `events`; `anon` gets nothing. **Applied.**
+- `scripts/db-migrate.mjs` + `npm run db:migrate` (uses `pg`, dev dependency) — applies pending files in a transaction, records them in `supabase_migrations.schema_migrations` (Supabase CLI-compatible).
+- `src/lib/db/types.ts` (Task, NewTask, TaskPatch, TaskKind, EventType, Database) and `src/lib/db/tasks.ts` (`listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent`).
+- Supabase clients are typed with `Database`.
+- `src/lib/supabase/session.ts` `ensureSession()` + `src/components/session-bootstrap.tsx` in the root layout: anonymous sign-in on first open, session in cookies via `@supabase/ssr`. In `npm run dev` the console has `window.studshelve` (`userId`, `listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent`).
+- `scripts/check-rls.mjs` + `npm run check:rls` — 17 checks with two anonymous users (read / update / take over / delete / forge user_id / events / no session / bad kind); deletes the test users through `SUPABASE_DB_URL`.
+
+**How to check:**
+- `npm run db:migrate -- --status` → both files `applied`.
+- `npm run check:rls` → `17 of 17 checks passed` (verified).
+- `npm run dev`, open the site, DevTools console: `await studshelve.createTasks([{ subject: "Math", title: "Lab 3", kind: "lab", due_date: "2026-12-18" }])` → the row is in Supabase Table Editor → `tasks` with your anonymous `user_id`. Verified by the agent (task + event created, same user after reload, `deleteAllMyData` → 0 tasks).
+
+**Decisions:**
+- Added `delete own events` policy (not in PRODUCT.md) — needed by "Delete all my data" (stage 7).
+- Added the grants migration: without it every request failed with "permission denied for table tasks".
+- Anonymous sign-in happens client-side (bots without JS do not create users), not in `proxy.ts`.
+- `SUPABASE_DB_URL` was the direct host (IPv6-only, timed out) → switched in `.env.local` to the Session pooler `aws-0-eu-central-1.pooler.supabase.com:5432`, user `postgres.<ref>`, same password.
+- `pg` connects with TLS but without CA verification (`rejectUnauthorized: false`) — Supabase pooler uses its own CA. Acceptable for dev scripts; could pin Supabase's CA cert later.
+- Branch `stage-2-database-auth` is based on `stage-1-design-shell` (PR #1 not merged yet), so PR #2 shows stage 1 commits until #1 is merged.
+
+**Open issues / next steps:** Vlad merges PR #1, then PR #2. Next: stage 3 (`/api/parse` with Gemini) on `stage-3-gemini-parse`.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
 import { BottomBar } from "@/components/bottom-bar";
+import { SessionBootstrap } from "@/components/session-bootstrap";
 import "./globals.css";
 
 const inter = Inter({
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <BottomBar />
+        <SessionBootstrap />
       </body>
     </html>
   );

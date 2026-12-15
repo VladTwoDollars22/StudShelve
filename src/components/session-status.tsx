@@ -2,31 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ensureSession } from "@/lib/supabase/session";
 
-type Status = "checking" | "ready" | "no-env" | "error";
+type Status = "checking" | "ready" | "error";
 
-/** Stage 0 smoke test: makes sure the browser gets an anonymous Supabase session. */
+/** Settings line that shows whether the anonymous session is up. */
 export function SessionStatus() {
-  const hasEnv = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
-  const [status, setStatus] = useState<Status>(hasEnv ? "checking" : "no-env");
+  const [status, setStatus] = useState<Status>("checking");
 
   useEffect(() => {
-    if (!hasEnv) return;
-    const supabase = createClient();
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) return setStatus("ready");
-      const { error } = await supabase.auth.signInAnonymously();
-      setStatus(error ? "error" : "ready");
-    })();
-  }, [hasEnv]);
+    ensureSession(createClient()).then(
+      () => setStatus("ready"),
+      () => setStatus("error"),
+    );
+  }, []);
 
   const text: Record<Status, string> = {
     checking: "Connecting…",
     ready: "Session ready.",
-    "no-env": "Supabase is not configured yet.",
     error: "Couldn't start a session.",
   };
 

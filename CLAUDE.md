@@ -29,7 +29,13 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | Path | What |
 | --- | --- |
 | `src/app/` | App Router pages: `/` Today, `/week`, `/subjects`, `/settings`. `layout.tsx` = fonts + shell |
-| `src/components/` | `app-header`, `bottom-bar` (mic + tabs), `icons`, `page-title` (PageTitle, EmptyState), `session-status` |
+| `src/components/` | `app-header`, `bottom-bar` (mic + tabs), `icons`, `page-title` (PageTitle, EmptyState), `session-status`, `session-bootstrap` (anonymous sign-in on first open + dev console helpers `window.studshelve`) |
+| `src/lib/db/types.ts` | `Task`, `NewTask`, `TaskKind`, `EventType`, `Database` — keep in sync with migrations |
+| `src/lib/db/tasks.ts` | `listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent` — all take a Supabase client |
+| `src/lib/supabase/session.ts` | `ensureSession()` — existing session or `signInAnonymously()` |
+| `supabase/migrations/` | SQL migrations. **Never edit an applied file — add a new one.** Apply: `npm run db:migrate` (`-- --status` to list) |
+| `scripts/db-migrate.mjs` | Migration runner over `SUPABASE_DB_URL`; tracks `supabase_migrations.schema_migrations` |
+| `scripts/check-rls.mjs` | `npm run check:rls` — 17 cross-user RLS checks with two anonymous users, cleans up after itself |
 | `src/lib/supabase/client.ts` | Supabase client for Client Components |
 | `src/lib/supabase/server.ts` | Supabase client for Server Components / Route Handlers |
 | `src/lib/supabase/proxy.ts` + `src/proxy.ts` | Session refresh on every request (Next 16 renamed `middleware` → `proxy`) |
@@ -53,6 +59,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 - Secrets live only in `.env.local` (git-ignored) and Vercel. Never commit them, never print their values, never ask Vlad to paste them in chat. New variable → add it (empty) to `.env.example` and to `.env.local` with a comment.
 - Audio is never stored. Only the recognized text goes into `tasks.source_text`.
 - Every table has RLS on; every query runs as the signed-in (anonymous) user.
+- New tables need explicit `grant`s to `authenticated` (this Supabase project does not auto-grant) and RLS policies `to authenticated`. Run `npm run check:rls` after any DB change.
+- `SUPABASE_DB_URL` (Session pooler, `aws-0-eu-central-1.pooler.supabase.com:5432`) is for migrations/scripts only. The direct `db.<ref>.supabase.co` host is IPv6-only and times out on Vlad's network.
 - Out of scope for the MVP: payments, push notifications, Moodle/Classroom, groups, native apps.
 - If the spec is unclear or contradicts itself — ask Vlad, do not guess.
 
