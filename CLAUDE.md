@@ -1,0 +1,80 @@
+# StudShelve — project context for agents
+
+Voice-first deadline planner for university students (PWA). A student says one sentence about what is due; the app splits it into tasks with subject, kind and date and shows what is due today. MVP for a university hackathon, tested on 10–15 students.
+
+**Several agents work on this repo.** Before you start, read `docs/AGENT_LOG.md` (current status, what was done, open issues). When you finish, add your entry there (see "Hand-off" below).
+
+## Read first
+
+1. `docs/AGENT_LOG.md` — status of every stage, decisions, open issues. **Always first.**
+2. `docs/PRODUCT.md` — the MVP spec: screens, data model (SQL), `/api/parse`, Gemini system prompt.
+3. `docs/PLAN.md` — stages 0–8 with "done when" criteria. Work strictly one stage at a time.
+4. `public/brand/BRAND.md` — colors, fonts, logo files, contrast rules.
+5. `docs/kickoff/` — the original kickoff brief (history only, do not edit).
+
+## Owner
+
+Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, comments and commits in **English**.
+
+## Stack
+
+- Next.js 16 (App Router, TypeScript, `src/`, alias `@/*`), Tailwind CSS v4.
+- Supabase: Postgres, anonymous auth, RLS. Clients via `@supabase/ssr`.
+- Google Gemini via `@google/genai` — **server only**. Model id in `GEMINI_MODEL`.
+- GitHub: `VladTwoDollars22/StudShelve`, default branch `main`.
+- **Not used by agents:** ClickUp and Vercel. Vlad handles Vercel himself; skip every ClickUp step in `PLAN.md`.
+
+## Project map
+
+| Path | What |
+| --- | --- |
+| `src/app/` | App Router pages. `page.tsx` is the stage 0 placeholder |
+| `src/lib/supabase/client.ts` | Supabase client for Client Components |
+| `src/lib/supabase/server.ts` | Supabase client for Server Components / Route Handlers |
+| `src/lib/supabase/proxy.ts` + `src/proxy.ts` | Session refresh on every request (Next 16 renamed `middleware` → `proxy`) |
+| `scripts/check-gemini.mjs` | `npm run check:gemini` — prints OK or the error |
+| `scripts/check-supabase.mjs` | `npm run check:supabase` — anonymous sign-in, prints OK or the error |
+| `public/brand/` | Logo SVGs, PWA PNG icons, `BRAND.md`. Use these files, never redraw the logo |
+| `docs/` | Spec, plan, agent log |
+
+## Next.js 16 notes
+
+- This Next.js version is newer than most training data. Check `node_modules/next/dist/docs/` before using an API you are not sure about.
+- `middleware.ts` is deprecated → use `src/proxy.ts` exporting `proxy()`.
+- `cookies()`, `headers()`, `params` are async.
+
+## Rules
+
+- Mobile first: 360–430 px wide, touch targets ≥ 44 px.
+- Colors only from the CSS variables in `BRAND.md` (`--color-*` in `globals.css`). Yellow `#FFD23F` and orange `#FF8A00` are never text color on white; text on them is `#111111`.
+- `GEMINI_API_KEY` only in server code. Never import it into a client component, never prefix it with `NEXT_PUBLIC_`.
+- Secrets live only in `.env.local` (git-ignored) and Vercel. Never commit them, never print their values, never ask Vlad to paste them in chat. New variable → add it (empty) to `.env.example` and to `.env.local` with a comment.
+- Audio is never stored. Only the recognized text goes into `tasks.source_text`.
+- Every table has RLS on; every query runs as the signed-in (anonymous) user.
+- Out of scope for the MVP: payments, push notifications, Moodle/Classroom, groups, native apps.
+- If the spec is unclear or contradicts itself — ask Vlad, do not guess.
+
+## Local machine notes (Vlad's PC)
+
+- Project lives at `E:\studshelve` (drive C: is full).
+- If npm fails with "no space left", run with `npm_config_cache=E:\dev-cache\npm` and `TEMP=TMP=E:\dev-cache\tmp`.
+- `gh` CLI is not installed; git pushes as `burkenavladclaude` (collaborator with push rights). PRs can be opened through the GitHub REST API.
+
+## Workflow per stage
+
+1. Read `docs/AGENT_LOG.md`, then the stage in `docs/PLAN.md`.
+2. Branch `stage-N-<name>` (stage 0 went straight to `main` by Vlad's request).
+3. Before committing: `npm run lint` and `npm run build` must pass.
+4. Commit, push, open a PR to `main`.
+5. **Hand-off:** add an entry to `docs/AGENT_LOG.md` and update its status table.
+6. Report to Vlad in Russian: what was done, how to check it, open issues. Wait for his OK before the next stage.
+
+## Hand-off entry format (`docs/AGENT_LOG.md`)
+
+```
+### YYYY-MM-DD — Stage N: <name> — <agent/session>
+**Done:** bullet list of what changed (files, features).
+**How to check:** commands / URLs / steps.
+**Decisions:** anything you chose that is not in the spec, and why.
+**Open issues / next steps:** what is left, blockers, what Vlad must do.
+```
