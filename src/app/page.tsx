@@ -1,19 +1,14 @@
-import Image from "next/image";
-import { SessionStatus } from "./session-status";
+import { EmptyState, PageTitle } from "@/components/page-title";
 
-// Stage 0 placeholder. The real app shell (header, tabs, mic button) comes in stage 1.
-export default function Home() {
+// Today screen. Real task lists (Overdue / Today / Tomorrow) come in stage 5.
+export default function TodayPage() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      <Image
-        src="/brand/studshelve-lockup.svg"
-        alt="StudShelve"
-        width={280}
-        height={40}
-        priority
+    <>
+      <PageTitle title="Today" />
+      <EmptyState
+        title="All clear for today. Tell me what's due."
+        hint={"Try: “Essay in philosophy on Friday, math colloquium on Tuesday.”"}
       />
-      <h1 className="text-2xl font-semibold">Say what&apos;s due. See what&apos;s today.</h1>
-      <SessionStatus />
-    </main>
+    </>
   );
 }

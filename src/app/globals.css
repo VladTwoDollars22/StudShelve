@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
-/* Brand tokens from public/brand/BRAND.md. Full design system: stage 1. */
-:root {
+/*
+ * StudShelve design tokens (public/brand/BRAND.md).
+ * Light theme is the main and only active theme: white background, black text.
+ * Yellow and orange are accents only — never text color on white.
+ */
+@theme {
   --color-bg: #FFFFFF;
   --color-ink: #111111;
   --color-yellow: #FFD23F;
@@ -9,22 +13,47 @@
   --color-surface: #F5F5F4;
   --color-border: #E5E5E5;
   --color-muted: #52525B;
+
   --radius-card: 16px;
   --radius-pill: 999px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #111111;
-    --color-ink: #FFFFFF;
-    --color-surface: #1C1C1C;
-    --color-border: #2E2E2E;
-    --color-muted: #A1A1AA;
-  }
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+/*
+ * Dark palette from BRAND.md, kept for later. It is NOT applied automatically
+ * (Vlad: light theme is the main one). Enable only via <html data-theme="dark">.
+ */
+[data-theme="dark"] {
+  --color-bg: #111111;
+  --color-ink: #FFFFFF;
+  --color-surface: #1C1C1C;
+  --color-border: #2E2E2E;
+  --color-muted: #A1A1AA;
+  color-scheme: dark;
+}
+
+:root {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
