@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
 import { BottomBar } from "@/components/bottom-bar";
 import { SessionBootstrap } from "@/components/session-bootstrap";
+import { TasksProvider } from "@/components/tasks/tasks-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,11 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
       <body className="min-h-dvh bg-bg text-ink">
-        <AppHeader />
-        <main className="mx-auto w-full max-w-md px-4 pt-4 pb-[calc(11rem+env(safe-area-inset-bottom))]">
-          {children}
-        </main>
-        <BottomBar />
+        <TasksProvider>
+          <AppHeader />
+          <main className="mx-auto w-full max-w-md px-4 pt-4 pb-[calc(11rem+env(safe-area-inset-bottom))]">
+            {children}
+          </main>
+          <BottomBar />
+        </TasksProvider>
         <SessionBootstrap />
       </body>
     </html>

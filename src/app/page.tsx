@@ -1,14 +1,6 @@
-import { EmptyState, PageTitle } from "@/components/page-title";
+import { TodayScreen } from "@/components/screens/today-screen";
 
-// Today screen. Real task lists (Overdue / Today / Tomorrow) come in stage 5.
+// Today: Overdue, due today, Tomorrow. Data is loaded on the client (anonymous session lives there).
 export default function TodayPage() {
-  return (
-    <>
-      <PageTitle title="Today" />
-      <EmptyState
-        title="All clear for today. Tell me what's due."
-        hint={"Try: “Essay in philosophy on Friday, math colloquium on Tuesday.”"}
-      />
-    </>
-  );
+  return <TodayScreen />;
 }

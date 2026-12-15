@@ -36,6 +36,9 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | `src/app/api/parse/route.ts` | `POST /api/parse`: JSON `{ text, today, tz }` or multipart `{ audio, today, tz, duration }` → `{ transcript, tasks[] }`. Needs a session (401 otherwise) |
 | `src/lib/parse/gemini.ts` | **Server only.** `parsePhrase()` — system prompt, Gemini Interactions API (`store: false`, `thinking_level: "low"`), silence guard |
 | `src/lib/parse/client.ts` | Browser calls `parseText()` / `parseAudio()` (adds device today + tz) |
+| `src/components/tasks/` | `tasks-provider` (one shared task list for all screens: `useTasks()` → tasks, status, today, `setDone` optimistic + `done` event, reloads on `studshelve:tasks-changed` and when the app becomes visible), `task-row`, `task-section` |
+| `src/components/screens/` | `today-screen`, `week-screen`, `subjects-screen` (client components used by the pages) |
+| `src/lib/tasks/grouping.ts` | Pure `groupToday`, `groupWeek`, `groupSubjects`, `addDays` — tested by `npm run check:grouping` |
 | `src/lib/dates.ts` | `todayIso`, `deviceTimeZone`, `formatDay` ("Fri, Dec 18"), `relativeDay`, `daysBetween` |
 | `src/lib/parse/schema.ts` | zod schemas, limits (text 1000 chars, audio 2 MB / 30 s, webm/mp4), JSON schema for Gemini, `ERROR_COULDNT_HEAR` |
 | `scripts/eval-dates.ts` | `npm run eval:dates` — 10 phrases (en/uk/ru/lt) + PRODUCT.md scenario, fixed today 2026-12-15 |
