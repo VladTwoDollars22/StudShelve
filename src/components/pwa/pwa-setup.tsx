@@ -6,7 +6,7 @@ import { runningStandalone } from "@/lib/pwa/install";
 import { createClient } from "@/lib/supabase/client";
 import { ensureSession } from "@/lib/supabase/session";
 
-const LOGGED_KEY = "studshelve:install-logged";
+export const INSTALL_LOGGED_KEY = "studshelve:install-logged";
 
 function platform() {
   const ua = navigator.userAgent;
@@ -17,8 +17,8 @@ function platform() {
 
 async function logInstallOnce(via: "prompt" | "standalone") {
   try {
-    if (localStorage.getItem(LOGGED_KEY)) return;
-    localStorage.setItem(LOGGED_KEY, new Date().toISOString());
+    if (localStorage.getItem(INSTALL_LOGGED_KEY)) return;
+    localStorage.setItem(INSTALL_LOGGED_KEY, new Date().toISOString());
   } catch {
     // Private mode without storage: still log.
   }

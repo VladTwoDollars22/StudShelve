@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { todayIso } from "@/lib/dates";
 import * as db from "@/lib/db/tasks";
+import { runningStandalone } from "@/lib/pwa/install";
 import { createClient } from "@/lib/supabase/client";
 import { ensureSession } from "@/lib/supabase/session";
 
@@ -12,11 +14,27 @@ declare global {
   }
 }
 
+export const OPEN_DAY_KEY = "studshelve:open-day";
+
+/** `open` event: first open per device per (local) day — for the "came back next day" metric. */
+async function logOpenOncePerDay(supabase: ReturnType<typeof createClient>) {
+  const today = todayIso();
+  try {
+    if (localStorage.getItem(OPEN_DAY_KEY) === today) return;
+    localStorage.setItem(OPEN_DAY_KEY, today);
+  } catch {
+    // No storage (private mode): log anyway.
+  }
+  await db.logEvent(supabase, "open", { standalone: runningStandalone() });
+}
+
 /** Signs the student in anonymously on first open (no UI). Mounted once in the root layout. */
 export function SessionBootstrap() {
   useEffect(() => {
     const supabase = createClient();
-    ensureSession(supabase).catch((err) => console.error("Anonymous sign-in failed:", err.message));
+    ensureSession(supabase)
+      .then(() => logOpenOncePerDay(supabase))
+      .catch((err) => console.error("Anonymous sign-in failed:", err.message));
 
     if (process.env.NODE_ENV === "development") {
       window.studshelve = {

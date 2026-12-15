@@ -29,7 +29,7 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | Path | What |
 | --- | --- |
 | `src/app/` | App Router pages: `/` Today, `/week`, `/subjects`, `/settings`. `layout.tsx` = fonts + shell |
-| `src/components/` | `app-header`, `bottom-bar` (input dock + tabs), `composer/composer` (chat-style text bar + mic → `/api/parse` → Review sheet → save; fires `studshelve:tasks-changed`), `composer/use-recorder` (MediaRecorder + silence check), `review-sheet` (editable task cards, Save all / Cancel), `icons`, `page-title` (PageTitle, EmptyState), `session-status`, `session-bootstrap` (anonymous sign-in on first open + dev console helpers `window.studshelve`) |
+| `src/components/` | `app-header`, `bottom-bar` (input dock + tabs), `composer/composer` (chat-style text bar + mic → `/api/parse` → Review sheet → save; fires `studshelve:tasks-changed`), `composer/use-recorder` (MediaRecorder + silence check), `review-sheet` (editable task cards, Save all / Cancel), `icons`, `page-title` (PageTitle, EmptyState), `session-status`, `session-bootstrap` (anonymous sign-in on first open, `open` event once per day, dev console helpers `window.studshelve`) |
 | `src/lib/db/types.ts` | `Task`, `NewTask`, `TaskKind`, `EventType`, `Database` — keep in sync with migrations |
 | `src/lib/db/tasks.ts` | `listTasks`, `createTasks`, `updateTask`, `toggleDone`, `deleteAllMyData`, `logEvent` — all take a Supabase client |
 | `src/lib/supabase/session.ts` | `ensureSession()` — existing session or `signInAnonymously()` |
@@ -43,6 +43,8 @@ Vlad (GitHub `VladTwoDollars22`). Talk to him in **Russian**. Code, UI copy, com
 | `src/lib/pwa/install.ts`, `src/components/pwa/` | Install state (`beforeinstallprompt`, standalone, iOS), `InstallButton` (header pill + Settings row + iPhone "Add to Home Screen" sheet), `PwaSetup` (SW registration + one `install` event per device) |
 | `src/lib/dates.ts` | `todayIso`, `deviceTimeZone`, `formatDay` ("Fri, Dec 18"), `relativeDay`, `daysBetween` |
 | `src/lib/parse/schema.ts` | zod schemas, limits (text 1000 chars, audio 2 MB / 30 s, webm/mp4), JSON schema for Gemini, `ERROR_COULDNT_HEAR` |
+| `docs/METRICS.md` + `scripts/metrics.mjs` | Event list and SQL for the test metrics; `npm run metrics` runs every `-- name:` SQL block from the doc (read-only transaction) |
+| `src/components/settings/` | `get-plus` (`plus_click`, "Coming soon"), `delete-data` (confirm sheet → `deleteAllMyData`, clears local flags) |
 | `scripts/eval-dates.ts` | `npm run eval:dates` — 10 phrases (en/uk/ru/lt) + PRODUCT.md scenario, fixed today 2026-12-15 |
 | `supabase/migrations/` | SQL migrations. **Never edit an applied file — add a new one.** Apply: `npm run db:migrate` (`-- --status` to list) |
 | `scripts/db-migrate.mjs` | Migration runner over `SUPABASE_DB_URL`; tracks `supabase_migrations.schema_migrations` |

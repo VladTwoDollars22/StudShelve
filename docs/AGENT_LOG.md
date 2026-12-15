@@ -12,8 +12,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 3 | Gemini parsing `/api/parse` | ✅ Done | Merged to `main` (PR #3). `eval:dates` 10/10 |
 | 4 | Voice, text chat & review sheet | ✅ Done | Merged to `main` (PR #4). Real-phone voice test pending (Vlad) |
 | 5 | Today / This week / Subjects | ✅ Done | Merged to `main` (PR #5). `check:grouping` 15/15 |
-| 6 | PWA install | 🟡 PR open, waiting for Vlad's OK | Branch `stage-6-pwa`. Real-device install test pending (Vlad) |
-| 7 | Metrics & "Get Plus" | ⬜ Not started | |
+| 6 | PWA install | ✅ Done | Merged to `main` (PR #6). Real-device install test pending (Vlad) |
+| 7 | Metrics & "Get Plus" | 🟡 PR open, waiting for Vlad's OK | Branch `stage-7-metrics`. `npm run metrics` |
 | 8 | Polish & demo | ⬜ Not started | |
 
 ## Open issues (global)
@@ -209,3 +209,25 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - SW is not registered in `npm run dev` to avoid stale caches during development.
 
 **Open issues / next steps:** Vlad: install on Android, iPhone and desktop from the Vercel URL. Stage 7 (metrics, Get Plus, Delete all my data).
+
+### 2026-12-15 — Stage 7: Metrics & "Get Plus" — Claude Code (desktop session)
+
+**Done:**
+- Settings: "StudShelve Plus" card with **Get Plus — €9 / semester** (yellow) → `plus_click` event + "Coming soon — we'll let you know." No payment.
+- Settings: **Delete all my data** → confirmation sheet ("This can't be undone", Cancel / Delete everything, Esc closes) → deletes all own tasks and events, clears local `install`/`open` flags, refreshes the task lists, shows "Done — all your tasks and history are deleted."
+- New event `open` (first open per device per local day, `meta.standalone`), migration `20261215140000_open_event.sql` (applied) extends `events_type_check`; `EVENT_TYPES` updated.
+- `save` event now carries `input_ms`: first keystroke / mic tap → Save all (metric "time to add < 20 s").
+- `docs/METRICS.md`: event table + SQL for every PRODUCT.md metric (overview, time to add, tasks without date edit, installed, next-day return, Get Plus, parse speed by mode). `npm run metrics` runs those SQL blocks straight from the doc in a read-only transaction.
+- Privacy note in Settings now also mentions anonymous usage events.
+
+**How to check:** `npm run metrics` → 7 tables with numbers. In the app: add a task, tick it, tap Get Plus → rerun `npm run metrics`. Settings → Delete all my data → confirm → lists empty.
+
+**Verified by the agent (360 px, dev):** clean user → open, typed phrase (2 tasks), Done, Get Plus → events `open, parse, save{input_ms: 11744, edited_dates: 0}, done, plus_click`; `npm run metrics` returned numbers for every query (time to add 11.7 s, 100% without date edit, 1 Plus click). Next-day query checked inside a rolled-back transaction (events moved to yesterday → 0%, + open today → 100%). Delete all my data from the UI → 0 tasks, 0 events in the DB. `check:rls` 17/17.
+
+**Decisions:**
+- Added the `open` event (not in the PRODUCT.md list): without it a student who only opens the app to look at deadlines would not count as "came back next day".
+- "Installed" = `install` event or any `open` with `standalone: true` (covers iPhone).
+- Metrics count one anonymous account = one device; Delete all my data keeps the anonymous account (only data is removed).
+- Get Plus logs every tap; the report shows both clicks and distinct users.
+
+**Open issues / next steps:** Parse latency in this run was 10.3 s (Gemini; was 2.5–8 s before) — consider Flash-Lite. Before the real test, wipe agent test data (DB is empty now). Stage 8 (polish, README, DEMO.md, QR).

@@ -86,8 +86,8 @@ export function InstallButton({ variant }: Props) {
     if (variant === "header") return null;
     return (
       <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 font-medium">
-        Install app
-        <span className="text-right text-xs text-muted">Use Chrome, Edge or Safari to install</span>
+        <span className="shrink-0">Install app</span>
+        <span className="text-right text-xs text-muted">Open in Chrome, Edge or Safari to install</span>
       </div>
     );
   }
