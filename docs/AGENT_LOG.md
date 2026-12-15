@@ -9,7 +9,7 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 0 | Connections & scaffold | ✅ Done | `check:gemini` OK, `check:supabase` OK (anonymous sign-in works, publishable key) |
 | 1 | Design system & app shell | ✅ Done | Merged to `main` (PR #1). Light theme only (Vlad) |
 | 2 | Database & anonymous auth | ✅ Done | Merged to `main` (PR #2). Migrations applied; `check:rls` 17/17 |
-| 3 | Gemini parsing `/api/parse` | ⬜ Not started | |
+| 3 | Gemini parsing `/api/parse` | 🟡 PR open, waiting for Vlad's OK | Branch `stage-3-gemini-parse`. `eval:dates` 10/10, scenario OK |
 | 4 | Voice recording & review sheet | ⬜ Not started | |
 | 5 | Today / This week / Subjects | ⬜ Not started | |
 | 6 | PWA install | ⬜ Not started | |
@@ -26,6 +26,9 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - [ ] **Auth decision (Vlad, 2026-12-15):** no login screens. Keep invisible Supabase anonymous auth + RLS as in PRODUCT.md. Discussed hardening (Turnstile captcha on anonymous sign-in, rate limit on `/api/parse`) — not decided yet; ask Vlad before adding.
 - [x] **Migrations:** agents apply SQL via `SUPABASE_DB_URL` (Session pooler URI in `.env.local`) with `npm run db:migrate`. Server-side scripts/agents only — never in app code, never in Vercel, never print it.
 - [x] PR #2 merged — live DB and `main` are in sync.
+- [ ] **Stage 4 MUST add a client-side silence check:** measure input level while recording (Web Audio `AnalyserNode`, RMS) and do not send a recording with no voice — show `ERROR_COULDNT_HEAR`. On pure silence Gemini sometimes invents a phrase (~1 of 3 tries) even with the server-side `speech_detected` guard.
+- [ ] `/api/parse` latency: 2.5–5 s for one task, ~5–8 s for the 3-task scenario (target in PRODUCT.md: 2–4 s). `thinking_level: "minimal"` is not supported by `gemini-3.8-flash`. Options if needed: a Flash-Lite model, streaming. Ask Vlad.
+- [ ] Real spoken audio not tested by an agent (no microphone/TTS capture). Vlad tests it in stage 4.
 
 ---
 
@@ -113,3 +116,28 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Branch `stage-2-database-auth` is based on `stage-1-design-shell` (PR #1 not merged yet), so PR #2 shows stage 1 commits until #1 is merged.
 
 **Open issues / next steps:** Vlad merges PR #1, then PR #2. Next: stage 3 (`/api/parse` with Gemini) on `stage-3-gemini-parse`.
+
+### 2026-12-15 — Stage 3: Gemini parsing — Claude Code (desktop session)
+
+**Done:**
+- `POST /api/parse` (`src/app/api/parse/route.ts`): JSON `{ text, today, tz }` or multipart `{ audio, today, tz, duration }` → `{ transcript, tasks: [{ subject, title, kind, due_date, date_confidence }] }`. Requires a Supabase session (401 otherwise). Errors are JSON `{ error }` with user-facing English messages; model failures → 502 `Couldn't hear that — try again or type it`. Phrase and audio are never logged.
+- Limits: text 1–1000 chars; audio `audio/webm` or `audio/mp4`, ≤ 2 MB, client-reported `duration` ≤ 30 s; `today` must be a real `YYYY-MM-DD`, `tz` a valid IANA zone.
+- `src/lib/parse/gemini.ts`: system prompt from PRODUCT.md (+ transcript and silence rules), Gemini **Interactions API** (`ai.interactions.create`, recommended by `@google/genai` v3), `store: false` (Google does not keep the request), `temperature: 0`, `thinking_level: "low"`, JSON-schema structured output. Response validated with zod (`src/lib/parse/schema.ts`); unknown kind → `other`, bad date → `null`, no date → `date_confidence: low`.
+- Silence guard: model returns `speech_detected`; for audio without speech the server returns `transcript: ""` and `tasks: []`.
+- `scripts/eval-dates.ts` → `npm run eval:dates` (runs with `tsx`).
+- `npm run dev` now uses `node --use-system-ca` (Avast HTTPS interception, see CLAUDE.md).
+- New deps: `zod`, dev `tsx`.
+
+**How to check:**
+- `npm run eval:dates` → `10 of 10 dates correct` and `Scenario (PRODUCT.md): OK — 3 tasks` (verified twice).
+- `npm run dev`, then in the browser console:
+  `await (await fetch("/api/parse", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "у п'ятницю здати есе з філософії, у вівторок колоквіум з математики, через два тижні курсова", today: "2026-12-15", tz: "Europe/Vilnius" }) })).json()`
+- Verified by the agent through the dev server: scenario 3×200 with correct dates; validation 400s (empty, > 1000 chars, bad tz, bad date); 401 without session; 413 (> 2 MB, duration 45 s); 415 (audio/wav); synthetic webm audio accepted; tone/noise → no tasks.
+
+**Decisions:**
+- `transcript` added to the model response — needed for `tasks.source_text` (spec: store only recognized text).
+- `speech_detected` added to the model schema (not returned to the client) — Gemini hallucinated tasks from a pure tone.
+- `/api/parse` requires a session — protects the Gemini quota; the app always has one (SessionBootstrap). No rate limit yet (ask Vlad).
+- Interactions API instead of legacy `models.generateContent`.
+
+**Open issues / next steps:** see "Open issues" above (silence check in stage 4, latency, real audio test). Next: stage 4 (recording + Review sheet) on `stage-4-voice-review`.
