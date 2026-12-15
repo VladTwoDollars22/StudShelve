@@ -13,8 +13,8 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 | 4 | Voice, text chat & review sheet | ✅ Done | Merged to `main` (PR #4). Real-phone voice test pending (Vlad) |
 | 5 | Today / This week / Subjects | ✅ Done | Merged to `main` (PR #5). `check:grouping` 15/15 |
 | 6 | PWA install | ✅ Done | Merged to `main` (PR #6). Real-device install test pending (Vlad) |
-| 7 | Metrics & "Get Plus" | 🟡 PR open, waiting for Vlad's OK | Branch `stage-7-metrics`. `npm run metrics` |
-| 8 | Polish & demo | ⬜ Not started | |
+| 7 | Metrics & "Get Plus" | ✅ Done | Merged to `main` (PR #7). `npm run metrics` |
+| 8 | Polish & demo | 🟡 PR open, waiting for Vlad's OK | Branch `stage-8-polish`. Vlad runs `docs/DEMO.md` on real phones |
 
 ## Open issues (global)
 
@@ -231,3 +231,30 @@ Shared hand-off notes for every agent working on this repo. **Read this first, a
 - Get Plus logs every tap; the report shows both clicks and distinct users.
 
 **Open issues / next steps:** Parse latency in this run was 10.3 s (Gemini; was 2.5–8 s before) — consider Flash-Lite. Before the real test, wipe agent test data (DB is empty now). Stage 8 (polish, README, DEMO.md, QR).
+
+### 2026-12-15 — Stage 8: Polish & demo — Claude Code (desktop session)
+
+**Done:**
+- Branded `not-found.tsx` (the default Next 404 was a black page) and `error.tsx` (screen error boundary with Try again, uses Next 16 `retry`).
+- Task titles show up to 2 lines instead of being cut to one (long Ukrainian/Russian titles).
+- `README.md` (English): what it is, features, stack, run locally, env variables table, scripts.
+- `docs/DEMO.md` (Russian): prep checklist, 9-step script with what to say, three tested phrases (voice uk, text en, voice ru), fallbacks, FAQ. No video.
+- QR code for https://studshelve.vercel.app: `public/qr-studshelve.png` (1024 px) and `.svg`, brand ink on white.
+
+**How to check:** follow `docs/DEMO.md` on a phone from https://studshelve.vercel.app. QR: scan `public/qr-studshelve.png`.
+
+**Verified by the agent:**
+- Lighthouse 12 (mobile, production build, Edge headless) on `/`, `/week`, `/subjects`, `/settings`: accessibility **100**, best practices **100**, performance 83–89. (Lighthouse 12 has no PWA category any more; installability was checked in stage 6.)
+- Screens at 360 px with long Cyrillic/Lithuanian titles and subjects: no overflow, 2-line titles, Overdue pill fits; 404 now white with "Go to Today".
+- The three demo phrases through `parsePhrase` (today 2026-12-15): all dates correct, 3.6–8.6 s.
+- QR decoded back to `https://studshelve.vercel.app` (jsQR).
+- Vercel already serves stage 7 (Get Plus visible). `lint`, `build`, `check:grouping` 15/15. Test data deleted (DB empty).
+
+**Not verified (needs Vlad):** stage 8 item 1 — the scenario on a real iPhone, Android and desktop (voice, install, Home Screen icon). Lighthouse was run with an empty task list (new anonymous user).
+
+**Decisions:** Lighthouse and the QR generator were installed in `E:\dev-cache\lh` (outside the repo), not added as dependencies.
+
+**Open issues / next steps:**
+- Vlad: run `docs/DEMO.md` end to end on iPhone + Android (done-criterion of stage 8).
+- Parse latency 3.6–10 s with `gemini-3.8-flash` — try Flash-Lite if it feels slow on stage.
+- Repo is public — make it private if needed. Next 16.5.2 security bump when it's on npm.

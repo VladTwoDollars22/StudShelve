@@ -54,7 +54,7 @@ export function TaskRow({ task, showDate = true, overdue = false }: Props) {
       </label>
 
       <div className={`min-w-0 flex-1 py-2.5 ${task.done ? "text-muted" : ""}`}>
-        <p className={`truncate font-semibold ${task.done ? "line-through" : ""}`}>{task.title}</p>
+        <p className={`line-clamp-2 font-semibold break-words ${task.done ? "line-through" : ""}`}>{task.title}</p>
         <p className="truncate text-sm text-muted">
           {task.subject} · {KIND[task.kind]}
         </p>
