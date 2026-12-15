@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "check:gemini": "node --env-file=.env.local scripts/check-gemini.mjs",
-    "check:supabase": "node --env-file=.env.local scripts/check-supabase.mjs"
+    "check:supabase": "node --env-file=.env.local scripts/check-supabase.mjs",
+    "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
+    "check:rls": "node --env-file=.env.local scripts/check-rls.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
@@ -25,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
